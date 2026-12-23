@@ -1,11 +1,12 @@
 # 📖 Documentação de Integração e Automação — Instalação IXC (ST1 Telecom)
 
 ![API](https://img.shields.io/badge/API-IXC_Webservice_v1-blue?style=flat-square)
+![Base URL](https://img.shields.io/badge/Host-satelite.st1.net.br-2ea44f?style=flat-square)
 ![DB](https://img.shields.io/badge/SQL-MariaDB_(Read--Only)-orange?style=flat-square)
 ![Docs](https://img.shields.io/badge/Style-FastAPI_Swagger-009688?style=flat-square)
 ![Fase](https://img.shields.io/badge/Status-Fase_1_(Leitura)-success?style=flat-square)
 
-Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de leitura** para automação do fluxo de instalação no ERP **IXC Soft**, desde o aceite do cliente e abertura da O.S. até a triagem, execução técnica, conferência de evidências (Qualidade / LLM) e finalização.
+Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de leitura** para automação do fluxo de instalação no ERP **IXC Soft (ST1 Telecom)**, cobrindo desde o aceite do cliente e abertura da O.S. até a triagem, execução técnica, conferência de evidências (Qualidade / LLM) e finalização.
 
 ---
 
@@ -15,7 +16,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 2. [Referência da API (Estilo FastAPI / Swagger)](#-2-referência-da-api-estilo-fastapi--swagger)
    - [Ordens de Serviço (`su_oss_chamado`)](#21-ordens-de-serviço-su_oss_chamado)
    - [Atendimento / Suporte (`su_ticket` e `su_mensagens`)](#22-atendimento--suporte-su_ticket-e-su_mensagens)
-   - [Arquivos e Imagens / Evidências (`su_oss_chamado_arquivos`)](#23-arquivos-e-imagens--evidências-su_oss_chamado_arquivos)
+   - [Arquivos, Imagens e Histórico (`su_oss_chamado_arquivos`)](#23-arquivos-imagens-e-histórico-su_oss_chamado_arquivos)
    - [Técnicos, Setores e Assuntos](#24-técnicos-setores-e-assuntos)
    - [Clientes e Contratos](#25-clientes-e-contratos)
    - [Rede, Fibra e CTO](#26-rede-fibra-e-cto)
@@ -27,8 +28,8 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 
 ## ⚙️ 1. Configuração Global, Autenticação e Regras de Ouro
 
-* **Base URL:** `https://{IXC_HOST}/webservice/v1`
-* **Autenticação:** HTTP Basic Auth com o token integral codificado em Base64:
+* **Base URL:** `https://satelite.st1.net.br/webservice/v1/`
+* **Autenticação:** HTTP Basic Auth com o token integral (`ID_USUARIO:HASH_TOKEN`) codificado em Base64:
   ```http
   Authorization: Basic base64(ID_USUARIO:HASH_TOKEN)
   Content-Type: application/json
@@ -44,7 +45,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 * **Padrão de Datas:**
   * No **retorno (`GET / listar`)**: `YYYY-MM-DD` (ISO).
   * No **envio (`POST / PUT`)**: `DD/MM/YYYY` ou `DD/MM/YYYY HH:MM:SS` (BR). **Nunca** envie ISO em `POST/PUT`.
-* **Padrão de Tipos no Envio:** Booleans como `'S'` ou `'N'`, decimais com ponto (`89.90`), CPF/CNPJ apenas números.
+* **Padrão de Tipos no Envio:** Booleans como `'S'` ou `'N'`, decimais com ponto (`89.90`), CPF/CNPJ apenas números, CEP com traço (`65000-000`), MAC maiúsculo com dois-pontos.
 * **Regra de Banco de Dados:** **É proibido** executar `INSERT`, `UPDATE` ou `DELETE` direto no MariaDB. SQL é estritamente para leitura (`SELECT`).
 
 ---
@@ -56,7 +57,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 ### 2.1. Ordens de Serviço (`su_oss_chamado`)
 
 <details open>
-<summary><b><code>LISTAR / POST</code></b> &nbsp; <code>/webservice/v1/su_oss_chamado</code> — <i>Listar Ordens de Serviço (Fila / Paradas)</i></summary>
+<summary><b><code>LISTAR / POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_oss_chamado</code> — <i>Listar Ordens de Serviço (Fila / Paradas)</i></summary>
 
 * **Tipo de Consulta:** Leitura / Listagem (`ixcsoft: listar`)
 * **Fase:** Fase 1 (Identificação de O.S. paradas e exportação para CSV)
@@ -105,7 +106,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 ### 2.2. Atendimento / Suporte (`su_ticket` e `su_mensagens`)
 
 <details>
-<summary><b><code>LISTAR / POST</code></b> &nbsp; <code>/webservice/v1/su_ticket</code> — <i>Listar Atendimentos (Agrupador de O.S.)</i></summary>
+<summary><b><code>LISTAR / POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_ticket</code> — <i>Listar Atendimentos (Agrupador de O.S.)</i></summary>
 
 * **Tipo de Consulta:** Leitura / Listagem (`ixcsoft: listar`)
 * **Fase:** Fase 1
@@ -124,7 +125,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 </details>
 
 <details>
-<summary><b><code>POST</code></b> &nbsp; <code>/webservice/v1/su_ticket</code> — <i>Abrir Novo Atendimento</i></summary>
+<summary><b><code>POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_ticket</code> — <i>Abrir Novo Atendimento</i></summary>
 
 * **Tipo de Consulta:** Escrita / Criação (Sem header `ixcsoft: listar`)
 * **Fase:** Fase 2
@@ -153,7 +154,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 </details>
 
 <details>
-<summary><b><code>GET</code></b> &nbsp; <code>/webservice/v1/gerar_protocolo_atendimento</code> — <i>Gerar Protocolo de Atendimento</i></summary>
+<summary><b><code>GET</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/gerar_protocolo_atendimento</code> — <i>Gerar Protocolo de Atendimento</i></summary>
 
 * **Tipo de Consulta:** Ação / Leitura
 * **Fase:** Fase 2
@@ -161,7 +162,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 </details>
 
 <details>
-<summary><b><code>POST</code></b> &nbsp; <code>/webservice/v1/su_mensagens</code> — <i>Inserir Interação no Atendimento</i></summary>
+<summary><b><code>POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_mensagens</code> — <i>Inserir Interação no Atendimento</i></summary>
 
 * **Tipo de Consulta:** Escrita / Criação
 * **Fase:** Fase 2
@@ -180,7 +181,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 </details>
 
 <details>
-<summary><b><code>POST</code></b> &nbsp; <code>/webservice/v1/su_transf_atendimento_26466</code> — <i>Transferir Atendimento</i></summary>
+<summary><b><code>POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_transf_atendimento_26466</code> — <i>Transferir Atendimento</i></summary>
 
 * **Tipo de Consulta:** Escrita / Ação
 * **Fase:** Fase 2
@@ -198,10 +199,10 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 
 ---
 
-### 2.3. Arquivos e Imagens / Evidências (`su_oss_chamado_arquivos`)
+### 2.3. Arquivos, Imagens e Histórico (`su_oss_chamado_arquivos`)
 
 <details>
-<summary><b><code>LISTAR / POST</code></b> &nbsp; <code>/webservice/v1/su_oss_chamado_arquivos</code> — <i>Listar Fotos/Arquivos da O.S.</i></summary>
+<summary><b><code>LISTAR / POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_oss_chamado_arquivos</code> — <i>Listar Fotos/Arquivos da O.S.</i></summary>
 
 * **Tipo de Consulta:** Leitura / Listagem (`ixcsoft: listar`)
 * **Fase:** Fase 3 (Conferência de fachada, lacre e sinal pela LLM)
@@ -220,7 +221,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 </details>
 
 <details>
-<summary><b><code>LISTAR / POST</code></b> &nbsp; <code>/webservice/v1/su_oss_chamado_mensagem</code> — <i>Listar Histórico de Mensagens da O.S.</i></summary>
+<summary><b><code>LISTAR / POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_oss_chamado_mensagem</code> — <i>Listar Histórico de Mensagens da O.S.</i></summary>
 
 * **Tipo de Consulta:** Leitura / Listagem (`ixcsoft: listar`)
 * **Fase:** Fase 1 (Checar última movimentação da O.S.)
@@ -244,11 +245,11 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 
 | Método | Caminho Completo | Tipo | Descrição |
 | :---: | :--- | :--- | :--- |
-| `LISTAR` | `/webservice/v1/su_oss_assunto` | Leitura (`listar`) | Lista tipos de assunto (Ativação, Instalação, etc.) |
-| `LISTAR` | `/webservice/v1/empresa_setor` | Leitura (`listar`) | Lista setores/áreas por ID (Ativação, externos) |
-| `LISTAR` | `/webservice/v1/su_ticket_setor` | Leitura (`listar`) | Lista departamentos de atendimento |
-| `LISTAR` | `/webservice/v1/funcionarios` | Leitura (`listar`) | Lista técnicos e colaboradores |
-| `LISTAR` | `/webservice/v1/su_diagnostico` | Leitura (`listar`) | Lista diagnósticos de suporte para fechamento |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/su_oss_assunto` | Leitura (`listar`) | Lista tipos de assunto (Ativação, Instalação, etc.) |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/empresa_setor` | Leitura (`listar`) | Lista setores/áreas por ID (Ativação, externos) |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/su_ticket_setor` | Leitura (`listar`) | Lista departamentos de atendimento |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/funcionarios` | Leitura (`listar`) | Lista técnicos e colaboradores |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/su_diagnostico` | Leitura (`listar`) | Lista diagnósticos de suporte para fechamento |
 
 ---
 
@@ -256,10 +257,10 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 
 | Método | Caminho Completo | Tipo | Descrição |
 | :---: | :--- | :--- | :--- |
-| `LISTAR` | `/webservice/v1/cliente` | Leitura (`listar`) | Consulta cliente (CPF/CNPJ, telefone, endereço) |
-| `LISTAR` | `/webservice/v1/cliente_contrato` | Leitura (`listar`) | Consulta contratos do cliente e status de acesso |
-| `POST` | `/webservice/v1/cliente_contrato_ativar_cliente` | Ação (`GET` SDK) | Ativa o contrato do cliente (`id_contrato`) |
-| `POST` | `/webservice/v1/cliente_contrato_comodato` | Leitura (`listar`) | Lista comodatos vinculados |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/cliente` | Leitura (`listar`) | Consulta cliente (CPF/CNPJ, telefone, endereço) |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/cliente_contrato` | Leitura (`listar`) | Consulta contratos do cliente e status de acesso |
+| `POST` | `https://satelite.st1.net.br/webservice/v1/cliente_contrato_ativar_cliente` | Ação (`GET` SDK) | Ativa o contrato do cliente (`id_contrato`) |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/cliente_contrato_comodato` | Leitura (`listar`) | Lista comodatos vinculados |
 
 ---
 
@@ -267,17 +268,17 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 
 | Método | Caminho Completo | Tipo | Descrição |
 | :---: | :--- | :--- | :--- |
-| `LISTAR` | `/webservice/v1/radusuarios` | Leitura (`listar`) | Logins PPPoE/IPoE e status de conexão |
-| `LISTAR` | `/webservice/v1/radpop_radio_cliente_fibra` | Leitura (`listar`) | Dados de fibra: **ONT, sinal da CTO, porta** |
-| `LISTAR` | `/webservice/v1/rad_caixa_ftth` | Leitura (`listar`) | Caixas de atendimento (**CTO**) |
-| `LISTAR` | `/webservice/v1/radpop_ocorrencias` | Leitura (`listar`) | Ocorrências/soluções de rede |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/radusuarios` | Leitura (`listar`) | Logins PPPoE/IPoE e status de conexão |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/radpop_radio_cliente_fibra` | Leitura (`listar`) | Dados de fibra: **ONT, sinal da CTO, porta** |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/rad_caixa_ftth` | Leitura (`listar`) | Caixas de atendimento (**CTO**) |
+| `LISTAR` | `https://satelite.st1.net.br/webservice/v1/radpop_ocorrencias` | Leitura (`listar`) | Ocorrências/soluções de rede |
 
 ---
 
 ### 2.7. Workflow / Ações de O.S. (Fase 2 — Escrita)
 
 <details open>
-<summary><b><code>POST</code></b> &nbsp; <code>/webservice/v1/su_oss_chamado_alterar_setor</code> — <i>Encaminhar O.S. (Alterar Setor/Técnico)</i></summary>
+<summary><b><code>POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_oss_chamado_alterar_setor</code> — <i>Encaminhar O.S. (Alterar Setor/Técnico)</i></summary>
 
 * **Tipo de Consulta:** Escrita / Ação
 * **Request Body (JSON):**
@@ -294,7 +295,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 </details>
 
 <details>
-<summary><b><code>POST</code></b> &nbsp; <code>/webservice/v1/su_oss_chamado_analisar</code> — <i>Colocar O.S. em Análise</i></summary>
+<summary><b><code>POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_oss_chamado_analisar</code> — <i>Colocar O.S. em Análise</i></summary>
 
 * **Tipo de Consulta:** Escrita / Ação
 * **Request Body (JSON):**
@@ -312,14 +313,21 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 </details>
 
 <details>
-<summary><b><code>POST</code></b> &nbsp; <code>/webservice/v1/su_oss_chamado_32982</code> — <i>Assumir O.S. (Hipótese)</i></summary>
+<summary><b><code>POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_oss_chamado_32982</code> — <i>Assumir O.S. (Hipótese)</i></summary>
 
 * **Tipo de Consulta:** Escrita / Ação *(pendente de teste em homologação)*
 * **Descrição:** Altera o status da O.S. para *Assumida (`AS`)* e vincula o técnico.
 </details>
 
 <details>
-<summary><b><code>POST</code></b> &nbsp; <code>/webservice/v1/su_oss_mov_comodato_wiz_novo</code> — <i>Inserir Comodato na Finalização</i></summary>
+<summary><b><code>POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/gerar_protocolo_ordem_servico</code> — <i>Gerar Protocolo de O.S. (Hipótese)</i></summary>
+
+* **Tipo de Consulta:** Escrita / Ação *(pendente de teste em homologação)*
+* **Descrição:** Gera número de protocolo para nova O.S.
+</details>
+
+<details>
+<summary><b><code>POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_oss_mov_comodato_wiz_novo</code> — <i>Inserir Comodato na Finalização</i></summary>
 
 * **Tipo de Consulta:** Escrita / Criação
 * **Request Body (JSON):**
@@ -345,7 +353,7 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 </details>
 
 <details>
-<summary><b><code>POST</code></b> &nbsp; <code>/webservice/v1/su_oss_chamado_fechar</code> — <i>Finalizar / Fechar O.S.</i></summary>
+<summary><b><code>POST</code></b> &nbsp; <code>https://satelite.st1.net.br/webservice/v1/su_oss_chamado_fechar</code> — <i>Finalizar / Fechar O.S.</i></summary>
 
 * **Tipo de Consulta:** Escrita / Ação
 * **Request Body (JSON):**
