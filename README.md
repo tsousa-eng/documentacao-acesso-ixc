@@ -1,4 +1,4 @@
-# Documentação de Integração e Automação — Instalação IXC (ST1 Telecom)
+[# Documentação de Integração e Automação — Instalação IXC (ST1 Telecom)
 
 ![API](https://img.shields.io/badge/API-IXC_Webservice_v1-blue?style=flat-square)
 ![Base URL](https://img.shields.io/badge/Host-satelite.st1.net.br-2ea44f?style=flat-square)
@@ -264,3 +264,4 @@ Levantamento completo de **endpoints da API Webservice v1** e **consultas SQL de
 ---
 
 ###
+](https://github.com/tsousa-eng/documentacao-acesso-ixc/blob/main/README.md)
